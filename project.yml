@@ -19,7 +19,7 @@ targets:
       properties:
         CFBundleDisplayName: Bramble Cottage
         CFBundleShortVersionString: "2.0"
-        CFBundleVersion: "1"
+        CFBundleVersion: "2"
         UILaunchScreen: {}
         UIStatusBarHidden: true
         UIRequiresFullScreen: true
@@ -29,7 +29,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.tyler.bramblecottage
         MARKETING_VERSION: "2.0"
-        CURRENT_PROJECT_VERSION: "1"
+        CURRENT_PROJECT_VERSION: "2"
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "5.0"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
