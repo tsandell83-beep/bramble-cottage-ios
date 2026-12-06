@@ -1,14 +1,3 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Bramble">
-<meta name="theme-color" content="#8fd0f2">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<style>[hidden]{display:none!important}body{margin:0;font:14px system-ui}img{max-width:100%}</style>
-</head><body>
 <title>Bramble Cottage</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -206,7 +195,16 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   -webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.55) 60%,rgba(0,0,0,.85) 100%);mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.55) 60%,rgba(0,0,0,.85) 100%)}
 #home::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 52%,rgba(18,44,12,.3) 100%),radial-gradient(ellipse at 22% 14%,rgba(255,244,190,.28),transparent 45%)}
 #scene svg g[id^="p-"]{filter:drop-shadow(0 1.5px 1.2px rgba(40,30,10,.3))}
-#scene svg #p-m_wheel,#scene svg #p-o_windmill,#scene svg #p-fence{filter:none}
+#scene svg #p-m_wheel,#scene svg #p-o_windmill,#scene svg #p-fence,#scene svg g.nofx{filter:none}
+#btnLane{display:block;margin:4px auto 0;font-size:.9rem;padding:2px 6px}
+.lane{display:flex;gap:12px;overflow-x:auto;padding:6px 4px 14px;margin:0 -8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.laneCard{flex:0 0 190px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:3px solid transparent;border-radius:18px;padding:8px 8px 10px;box-shadow:0 3px 0 #e2c48f;font:inherit;color:var(--woodDark);cursor:pointer}
+.laneCard.on{border-color:#f2b632}
+.laneCard b{font-family:var(--display);font-size:1rem;line-height:1.15}
+.laneCard small{color:var(--inkSoft)}
+.laneImg{display:block;width:100%;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#cdeefe}
+.laneImg svg{width:100%;height:100%;display:block;overflow:hidden!important}
+.laneImg svg *{animation:none!important}
 /* ---------- v2: long-play additions ---------- */
 .btn.purple{background:linear-gradient(180deg,#c9a6ff 0%,#9a6be8 45%,#7a48d0 100%);box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -4px 0 rgba(0,0,0,.12),0 6px 0 #4f2a9c,0 10px 18px rgba(40,10,90,.3)}
 .btn.red{background:linear-gradient(180deg,#ff9a8a 0%,#e8503f 45%,#c8323c 100%);box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -4px 0 rgba(0,0,0,.12),0 6px 0 #8f1a22,0 10px 18px rgba(90,10,10,.3)}
@@ -282,11 +280,13 @@ textarea.code{width:100%;height:110px;border-radius:12px;border:2px solid #e2c48
       <div class="areaRow"><button class="arw" id="areaPrev" aria-label="Previous place"><span data-icon="back"></span></button><div class="areaName" id="areaName">Bramble Cottage</div><button class="arw flip" id="areaNext" aria-label="Next place"><span data-icon="back"></span></button></div>
       <div class="bar"><i id="hProg"></i></div>
       <div class="areaSub" id="hProgTxt">0 of 10 restored</div>
+      <button class="link" id="btnLane" hidden>See the whole lane</button>
     </div>
     <div class="sideL"><div class="streak" id="streakChip" hidden><span data-icon="clover"></span><b id="streakN">0</b><small>in a row</small></div></div>
     <div class="sideR">
       <button class="round big" id="btnDaily" hidden aria-label="Daily basket"><span data-icon="basket"></span><span class="lbl">Gift</span><span class="badge">!</span></button>
       <button class="round big" id="btnRescue" hidden aria-label="Rescue Pip"><span id="pipIcon"></span><span class="lbl">Rescue</span><span class="badge">!</span></button>
+      <button class="round big" id="btnDuck" hidden aria-label="Duckling round-up"><span id="duckIcon"></span><span class="lbl">Ducks</span><span class="badge">!</span></button>
       <button class="round big" id="btnBonus" hidden aria-label="Bonus round"><span data-icon="coin"></span><span class="lbl">Bonus</span><span class="badge">!</span></button>
     </div>
     <div class="hudBottom">
@@ -355,7 +355,7 @@ Object.assign(ICONS,{
 /* ================= SAVE ================= */
 const SAVE_KEY='bramble-cottage-v1';
 const defSave=()=>({level:1,stars:0,coins:250,boosters:{hammer:3,sweep:3,shuffle:2,bombStart:2,rocketStart:2},tasks:{},sound:true,
-  area:0,diff:1,streak:0,best:0,rescueNext:6,rescues:0,rescueFree:true,bonusReady:false,seen:{},fail:{n:0,c:0},
+  area:0,diff:1,streak:0,best:0,rescueNext:6,rescues:0,rescueFree:true,duckNext:10,ducks:0,duckFail:0,bonusReady:false,seen:{},fail:{n:0,c:0},
   daily:{last:'',run:0},ach:{},cal:{},
   stats:{wins:0,hard:0,rocket:0,bomb:0,rainbow:0,combo:0,tasks:0,earned:0,bonus:0,daily:0}});
 let save=defSave();
@@ -648,12 +648,24 @@ function drawCoin(x,r){
   x.beginPath();x.arc(0,0,r*.55,0,7);x.strokeStyle='#f0a915';x.lineWidth=r*.1;x.stroke();
   x.strokeStyle='#fff6c2';x.lineWidth=r*.1;x.lineCap='round';x.beginPath();x.arc(0,0,r*.72,Math.PI*1.1,Math.PI*1.45);x.stroke();
 }
+function drawDuck(x,r){
+  const p={base:'#ffd84a',hi:'#fff8cc',lo:'#e09a10',line:'#8a5200'};
+  glossy(x,r,p,()=>{x.beginPath();x.ellipse(r*.08,r*.3,r*.82,r*.6,0,0,Math.PI*2)});
+  x.beginPath();x.ellipse(r*.26,r*.34,r*.36,r*.23,-.3,0,Math.PI*2);x.fillStyle='#f2b521';x.fill();x.strokeStyle=hexA(p.line,.6);x.lineWidth=r*.05;x.stroke();
+  x.beginPath();x.moveTo(-r*.74,-r*.46);x.lineTo(-r*1.1,-r*.3);x.lineTo(-r*.72,-r*.14);x.closePath();x.fillStyle='#ff8a2a';x.fill();x.strokeStyle='#a84a08';x.lineWidth=r*.05;x.lineJoin='round';x.stroke();
+  x.save();x.translate(-r*.3,-r*.42);glossy(x,r*.5,p,()=>{x.beginPath();x.arc(0,0,r*.5,0,Math.PI*2)});x.restore();
+  x.fillStyle='#2a1a0a';x.beginPath();x.arc(-r*.46,-r*.5,r*.085,0,Math.PI*2);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(-r*.49,-r*.53,r*.03,0,Math.PI*2);x.fill();
+  x.fillStyle='rgba(255,130,150,.55)';x.beginPath();x.arc(-r*.26,-r*.28,r*.09,0,Math.PI*2);x.fill();
+}
+let duckIcons=false; // in a duckling round-up the drop tokens are ducklings instead of acorns
+const tokenKey=()=>G&&G.mode==='duck'?'duck':'acorn';
 function miscSprite(k,size){
   const key=k+'|'+size;let c=spriteCache.get(key);if(c)return c;let x;
   if(k==='weed'||k==='weed2'){[c,x]=makeCanvas(size);k==='weed'?drawWeed(x,size):drawWeed2(x,size)}
   else if(k==='vine'){[c,x]=makeCanvas(size);drawVine(x,size)}
   else if(k==='moss'){[c,x]=makeCanvas(Math.ceil(size*1.2));drawMoss(x,size)}
   else if(k==='acorn'){[c,x]=makeCanvas(Math.ceil(size*1.3));drawAcorn(x,size*.4)}
+  else if(k==='duck'){[c,x]=makeCanvas(Math.ceil(size*1.42));drawDuck(x,size*.36)}
   else{[c,x]=makeCanvas(Math.ceil(size*1.3));drawCoin(x,size*.36)}
   spriteCache.set(key,c);return c;
 }
@@ -663,7 +675,7 @@ function iconURL(k){
   const c=document.createElement('canvas');c.width=c.height=120;const x=c.getContext('2d');x.translate(60,58);
   if(k==='crate')drawCrate(x,92,1);else if(k==='weed')drawWeed(x,92);else if(k==='weed2')drawWeed2(x,92);
   else if(k==='vine'){drawPiece(x,2,null,40);drawVine(x,100)}
-  else if(k==='moss')drawMoss(x,100);else if(k==='acorn')drawAcorn(x,46);else if(k==='coin')drawCoin(x,50);
+  else if(k==='moss')drawMoss(x,100);else if(k==='acorn')drawAcorn(x,46);else if(k==='duck')drawDuck(x,42);else if(k==='coin')drawCoin(x,50);
   else if(k==='bombStart'||k==='bomb')drawPiece(x,0,'bomb',44);else if(k==='rocketStart'||k==='rocket')drawPiece(x,1,'h',44);
   else if(k==='rainbow')drawPiece(x,0,'rainbow',44);
   else drawPiece(x,+k,null,46);
@@ -840,7 +852,7 @@ function spreadMoss(){
 function collectAcorns(){
   let any=false;
   for(let c=0;c<N;c++){const r=G.exitRow[c];if(r<0)continue;const t=G.grid[r][c];if(!t||!t.acorn)continue;
-    G.grid[r][c]=null;any=true;gain('acorn',()=>miscSprite('acorn',cellSize),r,c,.05);
+    G.grid[r][c]=null;any=true;gain('acorn',()=>miscSprite(tokenKey(),cellSize),r,c,.05);
     if(!HL){t.die={e:0,d:.25,merge:null,fired:true};dying.push(t);SFX.star()}}
   return any;
 }
@@ -953,7 +965,7 @@ async function detonateAll(){
 async function winSequence(){
   G.over=true;busy=true;G.timerOn=false;updateMoves();
   const rescue=G.mode==='rescue';
-  showBanner(rescue?'Pip is safe!':'Level complete!');SFX.win();if(rescue)rescueScene('safe');
+  showBanner(rescue?'Pip is safe!':G.mode==='duck'?'Ducklings are safe!':'Level complete!');SFX.win();if(rescue)rescueScene('safe');if(G.mode==='duck')duckScene(true);
   await sleep(1500);
   const bonus=rescue?Math.floor(Math.max(0,G.time)/4):G.moves;
   let left=Math.min(bonus,15);
@@ -969,6 +981,9 @@ function finishWin(bonus){
   if(G.mode==='rescue'){
     res.coins=100+bonus*5;res.stars=1;res.gift=randBooster();save.boosters[res.gift]++;
     delete save.cal['R'+save.rescues];save.rescues++;save.rescueNext=(save.level-1)+8;save.rescueFree=true;
+  }else if(G.mode==='duck'){
+    res.coins=100+bonus*8;res.stars=1;res.gift=randBooster();save.boosters[res.gift]++;
+    delete save.cal['D'+save.ducks];save.ducks++;save.duckNext=(save.level-1)+8;save.duckFail=0;
   }else{
     res.coins=40+bonus*5+tier*30;
     if(G.n===save.level){
@@ -986,9 +1001,10 @@ function finishWin(bonus){
 async function bonusEnd(){
   G.over=true;busy=true;showBanner('Count it up!');SFX.win();
   await sleep(1200);await detonateAll();await sleep(500);
-  const total=G.goals.coin.got;addCoins(total);save.bonusReady=false;save.stats.bonus++;persist();showBonusWin(total);
+  finishBonus();
 }
-function countFail(){if(!G||G.mode!=='level')return;save.streak=0;if(save.fail.n!==G.n)save.fail={n:G.n,c:0};save.fail.c++;persist()}
+function finishBonus(){const total=G.goals.coin.got;addCoins(total);save.bonusReady=false;save.stats.bonus++;persist();showBonusWin(total)}
+function countFail(){if(G&&G.mode==='duck'){save.duckFail=(save.duckFail|0)+1;persist();return}if(!G||G.mode!=='level')return;save.streak=0;if(save.fail.n!==G.n)save.fail={n:G.n,c:0};save.fail.c++;persist()}
 
 /* ---------- difficulty: a practice player runs each new level a few times, and the move limit is set from how it did ---------- */
 function cellValue(r,c,color){
@@ -1059,6 +1075,18 @@ function getLevel(n){
   if(c){const L=c.s<0?plainLevel(tier):mk(c.s);L.moves=c.m;return L}
   return calibrate('L'+n,mk,TIER_Q[save.diff][tier],tier?17:13,tier?34:30);
 }
+function duckReady(){return save.level-1>=save.duckNext}
+function getDuck(){
+  const k=save.ducks,key='D'+k,n=3+Math.min(2,Math.floor(k/3));
+  const mk=s=>{const R=rng32(800003+k*17+s*101);R();const pick=a=>a[Math.floor(R()*a.length)];
+    const g=pick(MASKS.filter(m=>!m.gap)).m.map(r=>r.split(''));let c=0;
+    for(const[r,cc]of patCells(pick(['block','cols','corners','scatter','band']),R)){if(c>=10)break;if(r>1&&g[r]&&g[r][cc]==='.'){g[r][cc]=save.level>=26&&R()<.3?'v':'c';c++}}
+    return{moves:0,colors:5,goals:{acorn:n},acorns:n,map:g.map(r=>r.join('')),tier:0,gen:true,mode:'duck'}};
+  let c=save.cal[key],L;
+  if(c){L=mk(Math.max(0,c.s));L.moves=c.m}
+  else{L=calibrate(key,mk,[.75,.62,.5][save.diff],14,30);c=save.cal[key];if(c.s<0){L=mk(0);L.moves=c.m=30;persist()}}
+  L.mode='duck';L.moves+=Math.min(10,2*(save.duckFail|0));return L;
+}
 function getRescue(){
   const k=save.rescues,key='R'+k,mk=s=>{const L=genLevel(700001+k*13,s,Math.min(save.level,70),0,null);delete L.acorns;delete L.goals.acorn;if(!Object.keys(L.goals).length)L.goals={0:20,1:20};L.mode='rescue';return L};
   let c=save.cal[key],L;
@@ -1105,7 +1133,7 @@ function drawTile(x,t){
   if(t.die&&t.die.e>=0){const p=Math.min(1,t.die.e/t.die.d);
     if(t.die.merge){const m=t.die.merge;cx+=(m.c-t.c)*cellSize*easeInOut(p);cy+=(m.r-t.r)*cellSize*easeInOut(p);sx*=1-p*.4;sy*=1-p*.4;a=1-p*.6}
     else{const s=p<.3?1+p*.9:1.27*(1-(p-.3)/.7);sx*=s;sy*=s;a=p<.5?1:1-(p-.5)*2}}
-  const spr=t.acorn?miscSprite('acorn',cellSize):sprite(t.type,t.special,cellSize),w=spr.cssSize;
+  const spr=t.acorn?miscSprite(tokenKey(),cellSize):sprite(t.type,t.special,cellSize),w=spr.cssSize;
   if(t.special&&!t.die){const gl=x.createRadialGradient(cx,cy,0,cx,cy,cellSize*.62);const k=.35+Math.sin(clock*5+t.id)*.15;gl.addColorStop(0,`rgba(255,250,200,${k})`);gl.addColorStop(1,'rgba(255,250,200,0)');x.fillStyle=gl;x.fillRect(cx-cellSize,cy-cellSize,cellSize*2,cellSize*2)}
   x.globalAlpha=a;x.drawImage(spr,cx-w/2*sx,cy-w/2*sy-(sy<1?0:0),w*sx,w*sy);x.globalAlpha=1;
   if(t.lockVis&&!t.die)x.drawImage(miscSprite('vine',cellSize),cx-cellSize/2,cy-cellSize/2,cellSize,cellSize);
@@ -1144,9 +1172,9 @@ function drawBfx(x){
 const fcv=$('#fx'),fctx=fcv.getContext('2d');
 function sizeFx(){fcv.width=Math.round(innerWidth*dpr);fcv.height=Math.round(innerHeight*dpr)}
 const LEAF=['#6cc04a','#4ea232','#9be36d'];
-function burst(sx,sy,color,n,opt={}){if(HL)return;for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=(opt.speed||220)*(.35+Math.random()*.8);
+function burst(sx,sy,color,n,opt={}){if(HL||parts.length>450)return;for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=(opt.speed||220)*(.35+Math.random()*.8);
   parts.push({x:sx,y:sy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-(opt.up??80),g:opt.g??520,e:0,max:.45+Math.random()*.45,size:(opt.size||7)*(.6+Math.random()*.8),color:opt.kind==='leaf'?LEAF[i%3]:color,kind:opt.kind||(Math.random()<.35?'star':'dot'),rot:Math.random()*6,vr:(Math.random()-.5)*12})}}
-function flyTo(img,sx,sy,key,delay,v){later(delay,()=>{const el=document.querySelector(`#goals [data-goal="${key}"] img`);let tx=sx,ty=sy-200;if(el){const b=el.getBoundingClientRect();tx=b.left+b.width/2;ty=b.top+b.height/2}flyers.push({img,x0:sx,y0:sy,x1:tx,y1:ty,e:0,d:.62,key,v:v||1})})}
+function flyTo(img,sx,sy,key,delay,v){later(delay,()=>{if(key==='coin'&&flyers.length>40){if(G&&G.goals.coin){G.goals.coin.shown+=v||1;updateGoal('coin')}return}const el=document.querySelector(`#goals [data-goal="${key}"] img`);let tx=sx,ty=sy-200;if(el){const b=el.getBoundingClientRect();tx=b.left+b.width/2;ty=b.top+b.height/2}flyers.push({img,x0:sx,y0:sy,x1:tx,y1:ty,e:0,d:.62,key,v:v||1})})}
 function drawFx(){
   const x=fctx;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,innerWidth,innerHeight);
   for(const p of parts){const k=p.e/p.max;x.globalAlpha=Math.max(0,1-k*k);x.fillStyle=p.color;
@@ -1192,23 +1220,38 @@ function update(dt){
   for(let i=flyers.length-1;i>=0;i--){const f=flyers[i];f.e+=dt;if(f.e>=f.d){flyers.splice(i,1);if(G&&G.goals[f.key]){G.goals[f.key].shown+=f.v;updateGoal(f.key)}SFX.collect()}}
   shake*=Math.pow(.02,dt);
 }
-function frame(now){
-  const dt=Math.min(.033,(now-last)/1000);last=now;
+let stallT=0;
+function tick(dt){
   update(dt);
   if(G&&!$('#game').hidden)drawBoard();
   drawFx();
   if(waiters.length&&!anyAnim()){const w=waiters.splice(0);w.forEach(f=>f())}
+  // safety net: a turn still marked busy with nothing left to wait for has stalled, so finish it
+  if(G&&busy&&!modalOpen&&!waiters.length&&!anyAnim()){stallT+=dt;if(stallT>2.5){stallT=0;recoverStall()}}else stallT=0;
+}
+function frame(now){
+  const dt=Math.min(.033,(now-last)/1000);last=now;
+  try{tick(dt)}catch(e){console.error(e)} // one bad frame must never stop the loop, or the whole game freezes
   requestAnimationFrame(frame);
+}
+function recoverStall(){
+  console.warn('Bramble Cottage: recovered a stalled turn');
+  if(!G)return;
+  if(G.over){if(G.mode==='bonus')finishBonus();else finishWin(0);return}
+  if(goalsMet()){winSequence();return}
+  if(G.mode!=='rescue'&&G.moves<=0){if(G.mode==='bonus'){bonusEnd();return}busy=false;showLose();return}
+  settle();busy=false;hintAt=clock;
 }
 
 /* ================= GAME UI ================= */
 const fmtTime=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function updateMoves(){
   const m=$('#moves');
+  if(G.mode==='duck'&&G.foxEl)G.foxEl.style.transform='translateX('+Math.round(205*(1-Math.max(0,Math.min(G.moves,G.moves0))/G.moves0))+'px)';
   if(G.mode==='rescue'){const t=fmtTime(G.time);if(m.textContent!==t)m.textContent=t;m.classList.toggle('low',G.time<=10&&!G.over);return}
   m.textContent=Math.max(0,G.moves);m.classList.toggle('low',G.moves<=5&&!G.over&&G.mode!=='bonus');
 }
-function goalHTML(k,need){return `<div class="goal" data-goal="${k}"><img src="${iconURL(k)}" alt=""><span>${need}</span></div>`}
+function goalHTML(k,need){return `<div class="goal" data-goal="${k}"><img src="${iconURL(k==='acorn'&&duckIcons?'duck':k)}" alt=""><span>${need}</span></div>`}
 function renderGoals(){$('#goals').innerHTML=Object.keys(G.goals).map(k=>goalHTML(k,G.goals[k].need)).join('')}
 const CHECK='<svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="11" fill="#4cbb2d"/><path d="M6.5 12.5l3.5 3.5 7.5-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function updateGoal(k){
@@ -1238,9 +1281,10 @@ async function useBooster(k,r,c){
 function startLevel(L,n,pre){
   show('game');newGame(L,n);
   const gm=$('#game');gm.dataset.tier=G.tier;gm.dataset.mode=G.mode;
-  $('#gcap').textContent=G.mode==='rescue'?'Rescue Pip':G.mode==='bonus'?'Bonus round':'Level '+n+(G.tier===2?' · Super hard':G.tier===1?' · Hard':'');
+  duckIcons=G.mode==='duck';G.moves0=G.moves;
+  $('#gcap').textContent=G.mode==='duck'?'Duckling round-up':G.mode==='rescue'?'Rescue Pip':G.mode==='bonus'?'Bonus round':'Level '+n+(G.tier===2?' · Super hard':G.tier===1?' · Hard':'');
   $('#mcap').textContent=G.mode==='rescue'?'Time':'Moves';
-  $('#rescueStrip').hidden=G.mode!=='rescue';if(G.mode==='rescue')rescueScene('start');
+  $('#rescueStrip').hidden=G.mode!=='rescue'&&G.mode!=='duck';if(G.mode==='rescue')rescueScene('start');if(G.mode==='duck')duckScene(false);
   layoutBoard();renderGoals();updateMoves();updateBoosters();busy=true;selected=null;boosterMode=null;$('#hintBar').hidden=true;hintAt=clock;
   (async()=>{
     await idle();
@@ -1255,6 +1299,18 @@ function startLevel(L,n,pre){
     if(!findMove())await shuffleBoard();
     busy=false;hintAt=clock;G.timerOn=true;
   })();
+}
+function duckScene(safe){
+  let reeds='';for(let i=0;i<6;i++)reeds+=`<path d="M${372+i*7} 70 q-2 -14 ${i%2?3:-3} -26" stroke="#3f8a2a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+  const duck=(x,y,k,flip,col)=>`<g transform="translate(${x} ${y}) scale(${flip?-k:k} ${k})"><ellipse cx="0" cy="0" rx="9" ry="6" fill="${col}" stroke="#b97a10" stroke-width="1"/><circle cx="-7" cy="-7" r="4.6" fill="${col}" stroke="#b97a10" stroke-width="1"/><path d="M-11 -7.5 l-5 1.5 l5 1.5z" fill="#ff8a2a"/><circle cx="-8.5" cy="-8" r=".9" fill="#2a1a0a"/></g>`;
+  $('#rescueStrip').innerHTML=`<svg viewBox="0 0 400 90" preserveAspectRatio="xMidYMid meet" style="overflow:visible" role="img" aria-label="A fox creeping toward the duck pond">
+   <rect x="-1200" y="-60" width="2800" height="150" fill="#9fd8f5"/><circle cx="60" cy="16" r="12" fill="#ffe066"/>
+   <path d="M-1200 44 Q-600 26 0 44 Q200 30 400 44 Q1000 28 1600 44 V150 H-1200Z" fill="#8fd66a"/><path d="M-1200 60 H1600 V150 H-1200Z" fill="#6cbf44"/>
+   <ellipse cx="330" cy="71" rx="76" ry="16" fill="#3f93cf"/><ellipse cx="330" cy="69" rx="70" ry="13" fill="#6cc4f0"/>${reeds}
+   ${duck(338,60,1.5,false,'#ffffff')}${safe?duck(300,70,.85,false,'#ffd84a')+duck(318,77,.75,false,'#ffd84a')+duck(362,73,.8,true,'#ffd84a'):''}
+   ${safe?'':`<g id="dkFox" style="transition:transform .6s ease-out"><g transform="translate(34 60)"><path d="M-20 4 Q-40 -4 -34 -20 Q-26 -8 -14 -2Z" fill="#e8762a" stroke="#8d3a08" stroke-width="1.2" stroke-linejoin="round"/><path d="M-34 -20 Q-32 -13 -28 -10 L-34 -9Z" fill="#fff"/><path d="M-12 11 v7 M5 11 v7" stroke="#8d3a08" stroke-width="3" stroke-linecap="round"/><ellipse cx="-4" cy="4" rx="18" ry="9" fill="#e8762a" stroke="#8d3a08" stroke-width="1.2"/><path d="M8 -12 L11 -25 L18 -14Z M20 -14 L27 -24 L29 -10Z" fill="#e8762a" stroke="#8d3a08" stroke-width="1.2" stroke-linejoin="round"/><path d="M6 -4 Q6 -16 18 -16 Q30 -16 32 -6 L42 0 L30 6 Q16 10 6 -4Z" fill="#e8762a" stroke="#8d3a08" stroke-width="1.2" stroke-linejoin="round"/><path d="M22 4.500 Q32 5.500 41 0.500 L30 6.200Z" fill="#fff"/><circle cx="42" cy="0" r="2" fill="#2a1a0a"/><circle cx="24" cy="-7" r="1.8" fill="#2a1a0a"/></g></g>`}
+  </svg>`;
+  if(G){G.foxEl=document.getElementById('dkFox');if(G.foxEl)updateMoves()}
 }
 function timeUp(){if(!G||G.over||!G.timerOn)return;G.timerOn=false;SFX.lose();showTimeUp()}
 
@@ -1331,9 +1387,10 @@ const TIPS={
 };
 function levelFeats(L){const s=(L.map||FULL).join('');const f=[];if(s.includes('W'))f.push('weed2');if(s.includes('v'))f.push('vine');if(L.acorns)f.push('acorn');if(s.includes('m'))f.push('moss');return f}
 function preLevel(kind){
-  SFX.click();kind=kind||'level';
+  SFX.click();kind=kind||'level';duckIcons=kind==='duck';
   const n=save.level;let L,title,sub,cls='',extra='';
   if(kind==='bonus'){L={mode:'bonus',moves:12,colors:4,goals:{},map:FULL,tier:0};title='Bonus round';cls='gold';sub='You have 12 moves. Every piece you clear turns into coins, and you start with free rockets and a bomb. You cannot lose.'}
+  else if(kind==='duck'){L=getDuck();title='Duckling round-up';cls='green';sub=`The ducklings have wandered off and a fox is creeping closer. Clear the pieces under each duckling so it drops off the bottom of the board into the pond. You have ${L.moves} moves.`}
   else if(kind==='rescue'){L=getRescue();title='Rescue Pip';cls='blue';sub=`Pip is stuck on a log and the stream is rising. Reach these goals within ${fmtTime(L.time)}. There is no move limit.`}
   else{
     L=getLevel(n);const mercy=save.fail.n===n?Math.min(10,save.fail.c*2):0;L.moves+=mercy;
@@ -1342,7 +1399,7 @@ function preLevel(kind){
     if(mercy)extra+=`<div class="note">${ICONS.clover}<span>Tricky one. You get ${mercy} extra moves on this try.</span></div>`;
     if(save.streak>0)extra+=`<div class="note">${ICONS.clover}<span>${save.streak} win${save.streak===1?'':'s'} in a row. You start with a free ${save.streak>1?'rocket and bomb':'rocket'}.</span></div>`;
   }
-  const fresh=levelFeats(L).filter(f=>!save.seen[f]);
+  const fresh=levelFeats(L).filter(f=>!save.seen[f]&&!(kind==='duck'&&f==='acorn'));
   for(const f of fresh)extra+=`<div class="note new"><img src="${iconURL(TIPS[f][0])}" alt=""><span>${TIPS[f][1]}</span></div>`;
   const needs=goalNeeds(L);const goals=Object.keys(needs).map(k=>goalHTML(k,needs[k])).join('');
   const pre={bomb:false,rocket:false};const nb=save.boosters.bombStart,nr=save.boosters.rocketStart;
@@ -1360,15 +1417,15 @@ function preLevel(kind){
   $('#mPlay').onclick=()=>{closeModal();audio();for(const f of fresh)save.seen[f]=1;startLevel(L,n,pre)};
 }
 function showWin(res){
-  const rescue=res.mode==='rescue';
+  const rescue=res.mode==='rescue',duck=res.mode==='duck';
   let rw=`<div><span class="bigStar" data-icon="star"></span>+${res.stars}</div><div><span data-icon="coin"></span>+${res.coins}</div>`;
   if(res.gift)rw+=`<div>${boosterIcon(res.gift)}+1</div>`;
-  let line=rescue?'Pip is warm and dry, and he found you a present.':res.gift?'You found a free booster too.':'Spend your stars on the restoration.';
+  let line=rescue?'Pip is warm and dry, and he found you a present.':duck?'Mama Duck counted every duckling, and she left you a present.':res.gift?'You found a free booster too.':'Spend your stars on the restoration.';
   let more='';
   if(res.chest)more+=`<div class="note">${ICONS.trophy}<span>Milestone chest for level ${res.n}: 200 coins and 2 boosters.</span></div>`;
   if(res.streak>=1)more+=`<div class="note">${ICONS.clover}<span>${res.streak} win${res.streak===1?'':'s'} in a row. ${res.streak>=2?'The next level starts with a free rocket and bomb.':'The next level starts with a free rocket. Win again to add a bomb.'}</span></div>`;
   if(res.bonusRound)more+=`<div class="note new"><span data-icon="coin"></span><span>You unlocked a bonus round.</span></div>`;
-  modal(`<div class="ribbon green">${rescue?'Rescued!':'Well done!'}</div><p>${rescue?'Pip is safe':'Level '+res.n+' complete'}</p>
+  modal(`<div class="ribbon green">${rescue?'Rescued!':duck?'All home!':'Well done!'}</div><p>${rescue?'Pip is safe':duck?'The ducklings are back in the pond':'Level '+res.n+' complete'}</p>
    <div class="reward">${rw}</div><p>${line}</p>${more}
    <button class="btn${res.bonusRound?' gold':''}" id="mCont" style="min-width:220px">${res.bonusRound?'Play bonus round':'Continue'}</button>`);
   SFX.star();
@@ -1388,7 +1445,7 @@ function showLose(){
    <button class="btn" id="mRetry">Try again</button><button class="link" id="mHome">Back home</button></div>
    <p class="fine">Extra moves cost coins you earn by playing, never real money.${save.streak>0?` Trying again or leaving ends your winning streak of ${save.streak}.`:''} Each new try at this level gets 2 more moves.</p>`);
   $('#mMore').onclick=()=>{if(save.coins<cost)return;save.coins-=cost;G.conts=(G.conts|0)+1;persist();closeModal();G.moves+=5;updateMoves();hintAt=clock;toast('5 extra moves added')};
-  $('#mRetry').onclick=()=>{countFail();closeModal();preLevel('level')};
+  $('#mRetry').onclick=()=>{const k=G.mode==='duck'?'duck':'level';countFail();closeModal();preLevel(k)};
   $('#mHome').onclick=()=>{countFail();closeModal();goHome()};
 }
 function showTimeUp(){
@@ -1424,6 +1481,7 @@ const TROPHIES=[
  {id:'wins',n:'Level climber',d:'Levels won',v:()=>save.stats.wins,t:[10,50,100,250,500,1000]},
  {id:'hard',n:'Tough cookie',d:'Hard levels beaten',v:()=>save.stats.hard,t:[5,25,75,200]},
  {id:'streak',n:'On a roll',d:'Best winning streak',v:()=>save.best,t:[3,5,10,20]},
+ {id:'ducks',n:'Duck shepherd',d:'Duckling round-ups won',v:()=>save.ducks,t:[1,5,15,40,100]},
  {id:'rescue',n:'Hedgehog hero',d:'Times Pip was rescued',v:()=>save.rescues,t:[1,5,15,40,100]},
  {id:'bonus',n:'Coin shower',d:'Bonus rounds played',v:()=>save.stats.bonus,t:[3,15,50,150]},
  {id:'rainbow',n:'Rainbow maker',d:'Rainbow orbs made',v:()=>save.stats.rainbow,t:[5,25,100,300]},
@@ -1482,6 +1540,7 @@ function openHelp(){
    ${row('moss','Moss grows after any move that does not hit it.')}
    <div class="note">${ICONS.clover}<span>Win levels in a row to start the next one with a free rocket, then a rocket and a bomb. Running out of moves and starting over ends the streak. Every 5th level is hard and pays 2 stars. Every 10th is super hard and pays 3.</span></div>
    <div class="note"><svg viewBox="-26 -19 48 32">${pipSVG(0,0,1,'happy')}</svg><span>Every 8 levels Pip needs rescuing. Those rounds are timed instead of counting moves.</span></div>
+   <div class="note"><img src="${iconURL('duck')}" alt=""><span>Duckling round-ups also open every 8 levels. Drop each duckling off the bottom of the board into the pond before the fox arrives.</span></div>
    <div class="note"><span data-icon="coin"></span><span>A bonus round opens every 5 levels. Lives never run out and nothing costs real money.</span></div>
    </div><button class="btn" id="mCont" style="min-width:200px">Got it</button>`);
   $('#mX').onclick=closeModal;$('#mCont').onclick=closeModal;
@@ -1779,17 +1838,234 @@ const AREAS=[
  {name:'Mill Pond',tasks:A_POND,scene:scenePond},
  {name:'Orchard Meadow',tasks:A_ORCH,scene:sceneOrchard},
 ];
+/* ================= BRAMBLE LANE: endless plots, each generated from its number ================= */
+const shuf=(arr,r)=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const dk=c=>mixC(c,[0,0,0],.36);
+const P_ROOF=[{n:'Golden thatch',c:'#d9a441'},{n:'Red clay',c:'#c8553d'},{n:'Blue slate',c:'#5b6f8f'},{n:'Moss green',c:'#5f8f4a'},{n:'Plum tile',c:'#8a5a9c'},{n:'Charcoal',c:'#5a5560'}];
+const P_PAINT=[{n:'Cherry red',c:'#c9443a'},{n:'Cornflower',c:'#2f78c4'},{n:'Sage green',c:'#3c9a55'},{n:'Butter yellow',c:'#f2b632'},{n:'Rose pink',c:'#e8709a'},{n:'Teal',c:'#2a9a98'},{n:'Lilac',c:'#9b6fe0'},{n:'Tangerine',c:'#ee7a2a'}];
+const P_GLOW=[{n:'Warm gold',c:'#ffb84a'},{n:'Rose',c:'#ff6b9a'},{n:'Moonlight',c:'#8fd8ff'}];
+const P_FRAME=[{n:'White',c:'#f7f5ee'},{n:'Forest green',c:'#2f7a4a'},{n:'Copper',c:'#b87333'},{n:'Navy',c:'#34507a'}];
+const P_SAIL=[{n:'White sails',c:'#f7f5ee'},{n:'Rose sails',c:'#e8456b'},{n:'Golden sails',c:'#ffd23f'},{n:'Sky sails',c:'#7fc4f0'}];
+const lShadow=(cx,y,rx)=>`<ellipse cx="${cx}" cy="${y}" rx="${rx}" ry="6" fill="rgba(0,0,0,.14)"/>`;
+const lWin=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#bfe7ff" stroke="#fff" stroke-width="3"/><path d="M${x+w/2} ${y} V${y+h} M${x} ${y+h/2} H${x+w}" stroke="#fff" stroke-width="2"/>`;
+const lDark=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#4b4f5a" stroke="#9a9184" stroke-width="3"/>`;
+const lDoor=(x,y,w,h,c)=>`<path d="M${x} ${y} V${y-h+w/2} a${w/2} ${w/2} 0 0 1 ${w} 0 V${y}Z" fill="${c}" stroke="#5a3a20" stroke-width="2"/><circle cx="${x+w-5}" cy="${f1(y-h*.4)}" r="1.8" fill="#ffd23f"/>`;
+const lArch=(x,y,w,h,c,st)=>`<path d="M${x} ${y} V${y-h+w/2} a${w/2} ${w/2} 0 0 1 ${w} 0 V${y}Z" fill="${c}" stroke="${st}" stroke-width="2.5"/>`;
+const lRuinHouse=(x0,x1,wy,ay)=>{const m=(x0+x1)/2;return lShadow(m,197,(x1-x0)/2+6)+`<rect x="${x0}" y="${wy}" width="${x1-x0}" height="${195-wy}" fill="#c9c0ae" stroke="#8d8476" stroke-width="2"/><polygon points="${x0-10},${wy+4} ${m},${ay} ${x1+10},${wy+4}" fill="#8d8476" stroke="#5e574c" stroke-width="3" stroke-linejoin="round"/><polygon points="${m-26},${wy-12} ${m-10},${wy-20} ${m-8},${wy-6} ${m-22},${wy-2}" fill="#3d3730"/><polygon points="${m+12},${wy-22} ${m+26},${wy-12} ${m+16},${wy-6}" fill="#3d3730"/>`+lDoor(m-12,195,24,34,'#6e675c')+lDark(x0+14,wy+18,22,22)+lDark(x1-36,wy+18,22,22)+`<path d="M${x0+10} ${wy+24} L${x0+40} ${wy+34} M${x1-40} ${wy+34} L${x1-10} ${wy+22}" stroke="#9a7a56" stroke-width="4"/>`};
+const lRuinStub=cx=>lShadow(cx,197,34)+`<path d="M${cx-26} 195 L${cx-20} 150 H${cx+20} L${cx+26} 195Z" fill="#c9c0ae" stroke="#8d8476" stroke-width="2"/><path d="M${cx-20} 150 l6 -10 l8 7 l7 -12 l9 9 l10 6" fill="none" stroke="#8d8476" stroke-width="2.5"/><rect x="${cx+30}" y="186" width="18" height="9" rx="3" fill="#9a9184" transform="rotate(-10 ${cx+39} 190)"/><rect x="${cx-48}" y="188" width="14" height="8" rx="3" fill="#a19d92"/>`;
+/* a theme draws its building around x=200 with the ground at y=195. M = main colour pick, f = finishing pick (null until that task is done), W wraps the finishing parts */
+const LTHEMES=[
+ {noun:'Bakery',build:'Rebuild the bakery',fin:'Open the shop front',mainPal:P_ROOF,finPal:P_PAINT,
+  ruin:()=>lRuinHouse(130,270,120,66),
+  top:()=>`<circle class="smoke" cx="244" cy="60" r="5" fill="#fff"/><circle class="smoke s2" cx="244" cy="60" r="5" fill="#fff"/><circle class="smoke s3" cx="244" cy="60" r="5" fill="#fff"/>`,
+  draw(M,f,W){
+    let s=lShadow(200,197,80)+`<rect x="236" y="70" width="16" height="36" fill="#b0806a" stroke="#6e4a35" stroke-width="2"/><rect x="233" y="66" width="22" height="7" rx="2" fill="#9a6a55" stroke="#6e4a35" stroke-width="2"/>
+    <rect x="130" y="120" width="140" height="75" fill="url(#gWall)" stroke="#8a6a4a" stroke-width="2"/><rect x="126" y="189" width="148" height="7" rx="2" fill="#a59a8a"/>
+    <polygon points="116,124 200,64 284,124" fill="${M.c}" stroke="${M.d}" stroke-width="3" stroke-linejoin="round"/><path d="M136 112 L200 70" stroke="#fff" stroke-width="3" opacity=".25" stroke-linecap="round"/><rect x="114" y="121" width="172" height="6" rx="3" fill="${M.d}"/><circle cx="200" cy="100" r="8" fill="#bfe7ff" stroke="#fff" stroke-width="2.5"/>`;
+    if(!f)return s+lDark(144,146,62,36)+lDoor(222,195,26,40,'#8f877b');
+    let a='';for(let i=0;i<8;i++)a+=`<polygon points="${136+i*16},132 ${152+i*16},132 ${130+(i+1)*17.5},150 ${130+i*17.5},150" fill="${i%2?'#fdfaf0':f.c}"/>`;
+    return s+W(`<rect x="144" y="150" width="62" height="34" rx="2" fill="#bfe7ff" stroke="#fff" stroke-width="3"/><path d="M144 180 H206" stroke="#a0703f" stroke-width="3"/><ellipse cx="158" cy="175" rx="7" ry="4" fill="#d99a4a"/><ellipse cx="175" cy="175" rx="7" ry="4" fill="#c98a3a"/><ellipse cx="192" cy="175" rx="7" ry="4" fill="#d99a4a"/><circle cx="166" cy="163" r="4" fill="#e8b56a"/><circle cx="184" cy="163" r="4" fill="#e8b56a"/><path d="M150 176 L164 154" stroke="#fff" stroke-width="2.5" opacity=".6" stroke-linecap="round"/>`
+      +lDoor(222,195,26,38,f.c)+a+`<rect x="129" y="149" width="142" height="3.5" rx="1.5" fill="${f.d}"/><path d="M284 134 H300 M296 134 V141" stroke="#5a3a20" stroke-width="2"/><circle cx="296" cy="150" r="9" fill="#f3dcb0" stroke="#8a5a33" stroke-width="2"/><circle cx="296" cy="150" r="3.5" fill="none" stroke="#b0703a" stroke-width="2.2"/>`)}},
+ {noun:'Glasshouse',build:'Raise the glasshouse',fin:'Fill it with plants',mainPal:P_FRAME,finPal:[{n:'Orchids',c:'#e870c8'},{n:'Lemon trees',c:'#ffd23f'},{n:'Camellias',c:'#e8456b'}],
+  ruin:()=>lShadow(200,197,84)+`<rect x="120" y="180" width="160" height="15" rx="2" fill="#9a9184" stroke="#6e675c" stroke-width="2"/><g fill="none" stroke="#8d8476" stroke-width="4" stroke-linecap="round"><path d="M124 180 V140 Q150 104 190 96 M276 180 V156 M200 180 V128 M150 180 V150"/></g><path d="M226 180 L250 150" stroke="#6e675c" stroke-width="3" stroke-linecap="round"/>`,
+  draw(M,f,W){
+    let s=lShadow(200,197,86)+`<path d="M124 180 V130 Q200 58 276 130 V180Z" fill="#bfe7ff" opacity=".8"/>`;
+    if(f){let p='';for(const[x,h]of[[160,134],[242,140]]){p+=`<path d="M${x} 178 V${h}" stroke="#7a4a24" stroke-width="3"/><g fill="none" stroke="#3f9a31" stroke-width="4" stroke-linecap="round"><path d="M${x} ${h} q-14 -8 -22 4 M${x} ${h} q14 -8 22 4 M${x} ${h} q-8 -16 -18 -12 M${x} ${h} q8 -16 18 -12 M${x} ${h} q0 -14 2 -18"/></g>`}
+      p+=`<circle cx="142" cy="168" r="11" fill="#4fae3b"/><circle cx="176" cy="171" r="8" fill="#63c94a"/><circle cx="226" cy="170" r="9" fill="#3f9a31"/><circle cx="260" cy="170" r="8" fill="#63c94a"/>`;
+      [[138,160],[148,166],[174,166],[222,164],[230,170],[258,164],[264,170]].forEach(([x,y])=>p+=`<circle cx="${x}" cy="${y}" r="3.2" fill="${f.c}"/><circle cx="${x}" cy="${y}" r="1.1" fill="#fff6c2"/>`);s+=W(p)}
+    s+=`<path d="M134 172 L160 112 M158 176 L190 96" stroke="#fff" stroke-width="4" opacity=".5" stroke-linecap="round"/><rect x="120" y="178" width="160" height="18" rx="2" fill="#c7b193" stroke="#7d6a52" stroke-width="2"/><path d="M120 187 H280 M150 178 V187 M250 178 V187 M175 187 V196 M225 187 V196" stroke="#7d6a52" stroke-width="1"/>`;
+    for(const[c,w]of[[M.d,6],[M.c,3.4]])s+=`<g fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"><path d="M124 178 V130 Q200 58 276 130 V178 M124 130 H276 M150 178 V110 M175 178 V98 M225 178 V98 M250 178 V110 M124 154 H186 M214 154 H276 M200 94 V130"/></g>`;
+    return s+`<circle cx="200" cy="90" r="5" fill="${M.c}" stroke="${M.d}" stroke-width="1.5"/><rect x="187" y="146" width="26" height="50" rx="2" fill="${M.c}" stroke="${M.d}" stroke-width="1.6"/><rect x="191" y="150" width="18" height="24" rx="1" fill="#bfe7ff" opacity=".85"/><circle cx="209" cy="180" r="1.7" fill="${M.d}"/>`}},
+ {noun:'Windmill',build:'Rebuild the windmill',fin:'Fit the sails',mainPal:P_ROOF,finPal:P_SAIL,nofx:1,sc:.9,
+  ruin:()=>lRuinStub(200),
+  draw(M,f,W){
+    let s=lShadow(200,197,40)+`<path d="M170 195 L184 96 H216 L230 195Z" fill="#f3e3c4" stroke="#8a6a4a" stroke-width="2" stroke-linejoin="round"/><path d="M178 98 Q200 62 222 98Z" fill="${M.c}" stroke="${M.d}" stroke-width="2.5" stroke-linejoin="round"/><rect x="194" y="112" width="12" height="14" rx="6" fill="#bfe7ff" stroke="#8a6a4a" stroke-width="1.5"/>
+    <rect x="166" y="148" width="68" height="5" rx="2" fill="#8a5a33" stroke="#5a3a20" stroke-width="1.2"/><path d="M168 148 V138 H232 V148 M184 138 V148 M200 138 V148 M216 138 V148" fill="none" stroke="#8a5a33" stroke-width="2"/>`+lDoor(190,195,20,30,f?M.c:'#8f877b');
+    if(!f)return s+`<circle cx="200" cy="90" r="4.5" fill="#5a3a20"/>`;
+    return s+W(`<g class="spin slow" style="transform-origin:200px 90px">${[20,110,200,290].map(a=>`<g transform="rotate(${a} 200 90)"><path d="M200 90 V30" stroke="#5a3a20" stroke-width="3"/><rect x="202" y="32" width="15" height="42" fill="${f.c}" stroke="#5a3a20" stroke-width="1.5"/><path d="M202 46 H217 M202 60 H217" stroke="#5a3a20" stroke-width="1"/></g>`).join('')}<circle cx="200" cy="90" r="4.5" fill="#5a3a20"/></g>`)}},
+ {noun:'Treehouse',build:'Build the treehouse',fin:'Add the ladder and flag',mainPal:P_ROOF,finPal:P_PAINT,
+  ruin:()=>lShadow(200,197,44)+`<circle cx="200" cy="96" r="46" fill="#7d9a6a"/><circle cx="164" cy="114" r="28" fill="#7d9a6a"/><circle cx="238" cy="112" r="30" fill="#7d9a6a"/><path d="M184 195 Q194 160 190 130 L212 130 Q208 160 218 195Z" fill="#7a4f2c"/><rect x="170" y="134" width="44" height="5" fill="#8d8476" transform="rotate(-9 192 136)"/><rect x="206" y="150" width="30" height="5" fill="#8d8476" transform="rotate(24 220 152)"/>`,
+  draw(M,f,W){
+    let s=lShadow(200,197,48)+`<circle cx="200" cy="84" r="52" fill="#4a9a3a"/><circle cx="152" cy="108" r="32" fill="#4a9a3a"/><circle cx="248" cy="108" r="32" fill="#4a9a3a"/><circle cx="190" cy="62" r="26" fill="#63b94e"/>
+    <path d="M184 195 Q194 160 190 130 L212 130 Q208 160 218 195Z" fill="#7a4f2c"/><path d="M192 162 L164 142 M210 162 L238 142" stroke="#7a4f2c" stroke-width="5" stroke-linecap="round"/>
+    <rect x="154" y="136" width="92" height="6" rx="2" fill="#a8692f" stroke="#6b3f19" stroke-width="1.5"/><rect x="166" y="98" width="68" height="38" fill="#e0bd85" stroke="#7a4f2c" stroke-width="2"/><path d="M166 110 H234 M166 123 H234" stroke="#7a4f2c" stroke-width=".8" opacity=".5"/>
+    <polygon points="156,102 200,70 244,102" fill="${M.c}" stroke="${M.d}" stroke-width="3" stroke-linejoin="round"/><path d="M156 136 V124 M244 136 V124 M154 124 H166 M234 124 H246" stroke="#a8692f" stroke-width="2.5" fill="none"/>
+    <circle cx="146" cy="92" r="16" fill="#63b94e"/><circle cx="256" cy="94" r="15" fill="#63b94e"/>`;
+    if(!f)return s+`<rect x="191" y="110" width="18" height="26" rx="2" fill="#4b4f5a"/>`;
+    let l=`<path d="M238 195 L230 142 M250 195 L242 142" stroke="#8a5a33" stroke-width="2.5" stroke-linecap="round"/>`;
+    for(let i=1;i<6;i++){const y=195-i*9,x=238-8*(i*9/53);l+=`<path d="M${f1(x)} ${y} h12" stroke="#8a5a33" stroke-width="2"/>`}
+    return s+W(l+`<rect x="191" y="110" width="18" height="26" rx="2" fill="${f.c}" stroke="#5a3a20" stroke-width="1.5"/><circle cx="205" cy="124" r="1.4" fill="#ffd23f"/><circle cx="222" cy="116" r="6" fill="#bfe7ff" stroke="#fff" stroke-width="2"/><circle cx="178" cy="116" r="6" fill="#bfe7ff" stroke="#fff" stroke-width="2"/><path d="M200 70 V50" stroke="#5a3a20" stroke-width="2"/><path d="M200 50 L217 55.500 L200 61Z" fill="${f.c}"/>`)}},
+ {noun:'Chapel',build:'Rebuild the chapel',fin:'Set the stained glass',mainPal:P_ROOF,finPal:P_PAINT,
+  ruin:()=>lRuinHouse(132,260,124,84),
+  draw(M,f,W){
+    let s=lShadow(190,197,88)+`<rect x="142" y="124" width="116" height="71" fill="url(#gWall)" stroke="#8a6a4a" stroke-width="2"/><polygon points="134,128 200,86 266,128" fill="${M.c}" stroke="${M.d}" stroke-width="3" stroke-linejoin="round"/><rect x="132" y="125" width="136" height="6" rx="3" fill="${M.d}"/>
+    <rect x="110" y="98" width="40" height="97" fill="url(#gWall)" stroke="#8a6a4a" stroke-width="2"/><polygon points="104,100 130,42 156,100" fill="${M.c}" stroke="${M.d}" stroke-width="3" stroke-linejoin="round"/><path d="M130 42 V30" stroke="#5a4a3a" stroke-width="2"/><circle cx="130" cy="28" r="3.5" fill="#ffd23f"/>
+    <path d="M121 136 V120 a9 9 0 0 1 18 0 V136Z" fill="#3d3730"/><rect x="106" y="189" width="156" height="7" rx="2" fill="#a59a8a"/>`;
+    const wc=f?f.c:'#4b4f5a',ws=f?'#fff':'#9a9184';
+    let w=lArch(158,178,16,36,wc,ws)+lArch(226,178,16,36,wc,ws)+lArch(126,176,8,20,wc,ws)+`<circle cx="200" cy="110" r="8" fill="${wc}" stroke="${ws}" stroke-width="2.5"/>`+lDoor(188,195,24,38,f?f.d:'#8f877b');
+    if(!f)return s+w;
+    for(const x of[158,226])w+=`<path d="M${x+8} 142 V178 M${x} 160 H${x+16}" stroke="#fff" stroke-width="1.5"/><circle cx="${x+4}" cy="152" r="2.4" fill="#ffd23f"/><circle cx="${x+12}" cy="168" r="2.4" fill="#7fd3ff"/><circle cx="${x+12}" cy="152" r="2.4" fill="#8be867"/>`;
+    return s+W(w+`<path d="M200 102 V118 M192 110 H208" stroke="#fff" stroke-width="1.5"/><path d="M124 132 q0 -12 6 -12 q6 0 6 12Z" fill="#ffd23f" stroke="#a8742a" stroke-width="1"/><circle cx="130" cy="133" r="1.8" fill="#a8742a"/>`)}},
+ {noun:'Market Stall',build:'Put up the market stall',fin:'Stock the stall',mainPal:P_PAINT,finPal:[{n:'Fruit',c:'#e8343f'},{n:'Flowers',c:'#e870c8'},{n:'Bread and cheese',c:'#d99a4a'}],
+  ruin:()=>lShadow(200,197,70)+`<rect x="134" y="176" width="132" height="19" rx="2" fill="#9a9184" stroke="#6e675c" stroke-width="2"/><path d="M138 176 V120 M262 176 V146 M138 124 L190 112" stroke="#8d8476" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="216" y="164" width="36" height="7" rx="3" fill="#8d8476" transform="rotate(-12 234 168)"/>`,
+  draw(M,f,W){
+    let s=lShadow(200,197,78)+`<rect x="134" y="100" width="6" height="95" fill="#8a5a33"/><rect x="260" y="100" width="6" height="95" fill="#8a5a33"/><rect x="140" y="116" width="120" height="44" fill="#f3e3c4" opacity=".6"/>`;
+    if(f){let v='';[140,184,228].forEach((x,j)=>{
+        if(f.i===0)[7,16,25].forEach((o,q)=>v+=`<circle cx="${x+o}" cy="${138-(q===1?3:0)}" r="5.5" fill="${['#e8343f','#ffb52e','#63c94a'][(j+q)%3]}"/>`);
+        else if(f.i===1)[5,12,19,26].forEach((o,q)=>v+=`<path d="M${x+o} 142 V${128-(q%2)*4}" stroke="#3f8a2a" stroke-width="1.5"/><circle cx="${x+o}" cy="${126-(q%2)*4}" r="4" fill="${['#e870c8','#ffd23f','#9b6fe0'][(j+q)%3]}"/><circle cx="${x+o}" cy="${126-(q%2)*4}" r="1.3" fill="#fff6c2"/>`);
+        else v+=j===1?`<path d="M${x+6} 140 h20 l-20 -11z" fill="#ffd23f" stroke="#c98500" stroke-width="1"/><circle cx="${x+14}" cy="136" r="1.4" fill="#c98500"/>`:`<ellipse cx="${x+9}" cy="137" rx="7.5" ry="4.5" fill="#d99a4a"/><ellipse cx="${x+23}" cy="136" rx="7.5" ry="4.5" fill="#c98a3a"/><path d="M${x+6} 135 l3 3 M${x+20} 134 l3 3" stroke="#f3dcb0" stroke-width="1.2"/>`;
+        v+=`<rect x="${x}" y="140" width="32" height="14" rx="2" fill="#c98a4b" stroke="#6b3f19" stroke-width="1.5"/><path d="M${x} 147 H${x+32}" stroke="#6b3f19" stroke-width="1" opacity=".6"/>`});
+      s+=W(v+`<rect x="186" y="166" width="28" height="17" rx="2" fill="#fdfaf0" stroke="#6b3f19" stroke-width="1.2"/><circle cx="200" cy="174.500" r="4.5" fill="${f.c}"/>`)}
+    s+=`<rect x="128" y="158" width="144" height="38" rx="2" fill="#b07a44" stroke="#6b3f19" stroke-width="2"/><path d="M128 171 H272 M128 184 H272" stroke="#6b3f19" stroke-width="1" opacity=".5"/><rect x="124" y="154" width="152" height="7" rx="2" fill="#c98a4b" stroke="#6b3f19" stroke-width="1.5"/>`;
+    if(f)s+=`<rect x="186" y="166" width="28" height="17" rx="2" fill="#fdfaf0" stroke="#6b3f19" stroke-width="1.2"/><circle cx="200" cy="174.500" r="4.5" fill="${f.c}"/>`;
+    for(let i=0;i<8;i++){const c=i%2?'#fdfaf0':M.c,b=118+i*20.5;s+=`<polygon points="${132+i*17},84 ${149+i*17},84 ${b+20.5},114 ${b},114" fill="${c}"/><path d="M${b} 113.500 a10.25 7 0 0 0 20.5 0Z" fill="${c}"/>`}
+    return s+`<rect x="130" y="81" width="140" height="5" rx="2" fill="${M.d}"/>`}},
+ {noun:'Lighthouse',build:'Rebuild the lighthouse',fin:'Light the lamp',mainPal:P_PAINT,finPal:P_GLOW,nofx:1,sc:.86,
+  ruin:()=>lRuinStub(196),
+  draw(M,f,W){
+    const L=y=>f1(174+12*(195-y)/115),R=y=>f1(226-12*(195-y)/115);
+    let s=lShadow(214,197,66)+`<rect x="228" y="160" width="44" height="35" fill="url(#gWall)" stroke="#8a6a4a" stroke-width="2"/><polygon points="222,163 250,140 278,163" fill="${M.c}" stroke="${M.d}" stroke-width="2.5" stroke-linejoin="round"/>`+(f?lWin(241,170,18,15):lDark(241,170,18,15))
+      +`<path d="M174 195 L186 80 H214 L226 195Z" fill="#f7f5ee" stroke="#8a8f9a" stroke-width="2" stroke-linejoin="round"/>`;
+    for(const[a,b]of[[100,124],[148,172]])s+=`<polygon points="${L(a)},${a} ${R(a)},${a} ${R(b)},${b} ${L(b)},${b}" fill="${M.c}"/>`;
+    s+=`<rect x="196" y="131" width="8" height="11" rx="4" fill="#bfe7ff" stroke="#8a8f9a" stroke-width="1.2"/><rect x="180" y="76" width="40" height="6" rx="2" fill="#4a4a55"/><path d="M182 76 V66 M218 76 V66 M182 66 H218" stroke="#4a4a55" stroke-width="1.6" fill="none"/>
+    <rect x="190" y="56" width="20" height="20" fill="${f?'#fff6c8':'#4b4f5a'}" stroke="#4a4a55" stroke-width="2"/><polygon points="186,58 200,42 214,58" fill="${M.d}" stroke="#4a4a55" stroke-width="1.5" stroke-linejoin="round"/><circle cx="200" cy="40" r="2.5" fill="#ffd23f"/>`+lDoor(190,195,20,28,M.d);
+    if(!f)return s;
+    return s+W(`<g class="glow"><path d="M200 66 L104 42 L104 86Z" fill="${f.c}" opacity=".3"/><path d="M200 66 L296 44 L296 88Z" fill="${f.c}" opacity=".3"/><circle cx="200" cy="66" r="17" fill="${f.c}" opacity=".45"/></g><circle cx="200" cy="66" r="5" fill="#fff"/>`)}},
+ {noun:'Schoolhouse',build:'Rebuild the schoolhouse',fin:'Hang the school bell',mainPal:P_ROOF,finPal:P_PAINT,
+  ruin:()=>lRuinHouse(132,268,118,72),
+  draw(M,f,W){
+    let s=lShadow(200,197,80)+`<rect x="190" y="50" width="20" height="28" fill="#fdfaf0" stroke="#8a6a4a" stroke-width="2"/><path d="M194 76 V60 a6 6 0 0 1 12 0 V76Z" fill="#3d3730"/><polygon points="184,52 200,36 216,52" fill="${M.c}" stroke="${M.d}" stroke-width="2.5" stroke-linejoin="round"/>
+    <rect x="132" y="118" width="136" height="77" fill="#d98a6a" stroke="#8f4a34" stroke-width="2"/>`;
+    for(let y=130;y<190;y+=10)s+=`<path d="M132 ${y} H268" stroke="#8f4a34" stroke-width=".8" opacity=".45"/>`;
+    s+=`<rect x="128" y="189" width="144" height="7" rx="2" fill="#a59a8a"/><polygon points="120,122 200,72 280,122" fill="${M.c}" stroke="${M.d}" stroke-width="3" stroke-linejoin="round"/><path d="M140 110 L200 78" stroke="#fff" stroke-width="3" opacity=".25" stroke-linecap="round"/><rect x="118" y="119" width="164" height="6" rx="3" fill="${M.d}"/>
+    <circle cx="200" cy="102" r="9" fill="#fdfaf0" stroke="${M.d}" stroke-width="2"/><path d="M200 102 V96 M200 102 H204.500" stroke="#4a3a2a" stroke-width="1.5" stroke-linecap="round"/>`;
+    if(!f)return s+lDark(142,138,20,30)+lDark(238,138,20,30)+`<rect x="184" y="152" width="32" height="43" rx="2" fill="#8f877b" stroke="#5a3a20" stroke-width="2"/>`;
+    let w='';for(const x of[142,238])w+=lWin(x,138,20,30)+`<rect x="${x-8}" y="137" width="6" height="32" rx="1.5" fill="${f.c}" stroke="#5a3a20" stroke-width="1"/><rect x="${x+22}" y="137" width="6" height="32" rx="1.5" fill="${f.c}" stroke="#5a3a20" stroke-width="1"/>`;
+    return s+W(w+`<rect x="184" y="152" width="32" height="43" rx="2" fill="${f.c}" stroke="#5a3a20" stroke-width="2"/><path d="M200 152 V195" stroke="#5a3a20" stroke-width="1.5"/><circle cx="196" cy="176" r="1.6" fill="#ffd23f"/><circle cx="204" cy="176" r="1.6" fill="#ffd23f"/><rect x="178" y="192" width="44" height="5" rx="1" fill="#b5b1a6"/><path d="M195 74 q0 -10 5 -10 q5 0 5 10Z" fill="#ffd23f" stroke="#a8742a" stroke-width="1"/><circle cx="200" cy="75" r="1.6" fill="#a8742a"/>`)}},
+];
+/* garden pieces: each is drawn around its own ground point so a plot can stand it in any of four spots */
+const pSh=rx=>`<ellipse cx="0" cy="0" rx="${rx}" ry="4" fill="rgba(0,0,0,.15)"/>`;
+const C3=(a,b,c)=>[a,b,c].map(([n,c])=>({n,c}));
+const LPROPS=[
+ {tall:1,name:'Plant a tree',choices:TASKS[6].choices,draw:ch=>`<g transform="translate(-52 -210)">${treeSVG(ch)}</g>`},
+ {name:'Place a garden bench',choices:TASKS[7].choices,draw:ch=>`<g transform="translate(-96 -216)">${benchSVG(ch)}</g>`},
+ {name:'Dig a garden pond',choices:TASKS[8].choices,draw:ch=>`<g transform="translate(-335 -212) translate(335 212) scale(.8) translate(-335 -212)">${pondSVG(ch)}</g>`},
+ {tall:1,name:'Build a wishing well',choices:C3(['Slate roof','#8f8b80'],['Tile roof','#b5533c'],['Timber roof','#9a6234']),draw(ch){const rc=this.choices[ch].c;
+   return pSh(28)+`<rect x="-20" y="-59" width="4" height="34" fill="#7a4a24"/><rect x="16" y="-59" width="4" height="34" fill="#7a4a24"/><path d="M-16 -47 H16" stroke="#5a3215" stroke-width="3"/><path d="M0 -47 V-35" stroke="#c9b79a" stroke-width="1.5"/><rect x="-5" y="-37" width="10" height="9" rx="2" fill="#9a6234" stroke="#5a3215" stroke-width="1.2"/><rect x="-22" y="-27" width="44" height="24" rx="4" fill="#b5b1a6" stroke="#7d7a71" stroke-width="2"/><path d="M-22 -19 H22 M-22 -11 H22 M-11 -27 V-19 M11 -27 V-19 M0 -19 V-11" stroke="#7d7a71" stroke-width="1"/><ellipse cx="0" cy="-27" rx="22" ry="5" fill="#3d4757" stroke="#7d7a71" stroke-width="2"/><polygon points="-30,-55 0,-77 30,-55" fill="${rc}" stroke="rgba(0,0,0,.35)" stroke-width="2" stroke-linejoin="round"/>`}},
+ {name:'Set up a bird bath',choices:C3(['Bluebird','#4a90d9'],['Robin','#e8553a'],['Goldfinch','#f2c032']),draw(ch){const c=this.choices[ch].c;
+   return pSh(18)+`<path d="M-9 0 H9 L5 -6 H-5Z" fill="#b5b1a6"/><rect x="-3.500" y="-31" width="7" height="26" fill="#c3bfb3"/><path d="M-20 -36 Q0 -20 20 -36Z" fill="#c3bfb3" stroke="#7d7a71" stroke-width="1.5"/><ellipse cx="0" cy="-36" rx="20" ry="4.5" fill="#7fd3ff" stroke="#7d7a71" stroke-width="1.5"/><path d="M5 -44 l-7 -3 l2 6z" fill="${c}"/><ellipse cx="10" cy="-44" rx="6" ry="4.5" fill="${c}"/><circle cx="15" cy="-48" r="3.4" fill="${c}"/><path d="M18 -48.500 l4 1 l-4 1.4z" fill="#ff8a2a"/><circle cx="16" cy="-49" r=".8" fill="#333"/>`}},
+ {name:'Put up a letterbox',choices:C3(['Cherry red','#c9443a'],['Cornflower','#2f78c4'],['Sage green','#3c9a55']),draw(ch){const c=this.choices[ch].c;
+   return pSh(11)+`<rect x="-2.500" y="-36" width="5" height="36" fill="#8a5a33"/><path d="M-13 -36 V-46 a9 9 0 0 1 9 -9 H13 V-36Z" fill="${c}" stroke="${dk(c)}" stroke-width="1.5"/><rect x="-9" y="-47" width="12" height="2.5" rx="1" fill="#3d3730"/><path d="M13 -50 V-61 h7 v5 h-7" fill="#ffd23f" stroke="#a8742a" stroke-width="1"/><circle cx="-7" cy="-3" r="3" fill="#ff8fb5"/><circle cx="7" cy="-2" r="3" fill="#ffd23f"/><circle cx="-12" cy="-1" r="2.4" fill="#4fae3b"/><circle cx="11" cy="-1" r="2.4" fill="#4fae3b"/>`}},
+ {name:'Fill a wheelbarrow with flowers',choices:C3(['Red','#d8453a'],['Yellow','#f2b632'],['Blue','#3f8fd9']),draw(ch){const c=this.choices[ch].c;
+   return pSh(28)+`<circle cx="-10" cy="-28" r="5" fill="#ff6b8a"/><circle cx="0" cy="-31" r="5.5" fill="#ffd23f"/><circle cx="10" cy="-28" r="5" fill="#b46cff"/><circle cx="-5" cy="-24" r="4" fill="#4fae3b"/><circle cx="6" cy="-24" r="4" fill="#4fae3b"/><path d="M-20 -24 H22 L16 -7 H-12Z" fill="${c}" stroke="rgba(0,0,0,.3)" stroke-width="1.5" stroke-linejoin="round"/><path d="M18 -20 L38 -27" stroke="#7a4a24" stroke-width="3" stroke-linecap="round"/><path d="M4 -7 L2 0 M12 -7 L15 0" stroke="#4a3a2a" stroke-width="2"/><circle cx="-16" cy="-5" r="6" fill="#4a3a2a"/><circle cx="-16" cy="-5" r="2.5" fill="#b5b1a6"/>`}},
+ {name:'Set out the beehives',choices:C3(['Honey yellow','#ffd23f'],['White','#f7f5ee'],['Lilac','#c4a3ff']),draw(ch){const c=this.choices[ch].c;let v='';
+   [[-24,-20],[4,-22]].forEach(([x,y])=>v+=`<ellipse cx="${x+9}" cy="${y+20}" rx="14" ry="3" fill="rgba(0,0,0,.15)"/><rect x="${x+2}" y="${y+16}" width="2.5" height="4" fill="#5a3a20"/><rect x="${x+13.5}" y="${y+16}" width="2.5" height="4" fill="#5a3a20"/><rect x="${x}" y="${y}" width="18" height="16" fill="${c}" stroke="rgba(0,0,0,.3)" stroke-width="1.5"/><path d="M${x} ${y+8} H${x+18}" stroke="rgba(0,0,0,.25)" stroke-width="1"/><path d="M${x-3} ${y} L${x+9} ${y-7} L${x+21} ${y}Z" fill="#8a5a33" stroke="#5a3a20" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="${x+9}" cy="${y+12}" rx="3" ry="1.5" fill="#4a3a2a"/>`);
+   return v+`<g class="glow">`+[[-8,-36],[14,-38],[30,-30]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2.6" ry="1.9" fill="#ffd23f" stroke="#4a3a2a" stroke-width=".8"/>`).join('')+`</g>`}},
+ {tall:1,name:'Put up a scarecrow',choices:C3(['Straw hat','#d9a441'],['Blue hat','#2f78c4'],['Red hat','#c9443a']),draw(ch){const c=this.choices[ch].c;
+   return pSh(14)+`<rect x="-2" y="-67" width="4" height="67" fill="#8a5a33"/><rect x="-24" y="-49" width="48" height="4" rx="2" fill="#8a5a33"/><path d="M-16 -51 H16 L12 -19 H-12Z" fill="#5b8fd9" stroke="#2c5a9c" stroke-width="1.5"/><rect x="-6" y="-39" width="7" height="7" fill="#e8456b" opacity=".9"/><path d="M-24 -49 l-5 6 M-24 -47 l-6 1 M24 -49 l5 6 M24 -47 l6 1" stroke="#d9a441" stroke-width="1.5" stroke-linecap="round"/><circle cx="0" cy="-63" r="10" fill="#f3dcb0" stroke="#a8824a" stroke-width="1.5"/><circle cx="-3.500" cy="-64" r="1.4" fill="#4a2f1b"/><circle cx="3.500" cy="-64" r="1.4" fill="#4a2f1b"/><path d="M-4 -59 q4 3 8 0" stroke="#4a2f1b" stroke-width="1.2" fill="none" stroke-linecap="round"/><ellipse cx="0" cy="-71" rx="15" ry="3.2" fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width="1"/><path d="M-8 -71 Q-8 -83 0 -83 Q8 -83 8 -71Z" fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width="1"/>`}},
+ {name:'Plant a vegetable patch',choices:C3(['Carrots','#ff8a2a'],['Pumpkins','#f2a03a'],['Cabbages','#8fd66a']),draw(ch){
+   let v=`<rect x="-31" y="-24" width="62" height="26" rx="6" fill="#7a4a24" stroke="#5a3215" stroke-width="2"/>`;
+   for(let i=0;i<4;i++)for(let row=0;row<2;row++){const x=-20+i*13,y=-12+row*10;
+     v+=ch===0?`<path d="M${x} ${y} l-4 -7 M${x} ${y} v-9 M${x} ${y} l4 -7" stroke="#3f9a31" stroke-width="2" stroke-linecap="round"/><path d="M${x-2.5} ${y} h5 l-2.5 4.5z" fill="#ff8a2a"/>`
+      :ch===1?`<path d="M${x} ${y-6.5} v-3" stroke="#3f8a2a" stroke-width="1.6"/><ellipse cx="${x}" cy="${y-2}" rx="5.5" ry="4.5" fill="#ff8a2a" stroke="#c2570a" stroke-width="1"/>`
+      :`<circle cx="${x}" cy="${y-3}" r="5" fill="#8fd66a" stroke="#3f9a31" stroke-width="1"/><circle cx="${x}" cy="${y-3}" r="2" fill="#c8f0a8"/>`}
+   return v}},
+ {tall:1,name:'Set out a tea table',choices:C3(['Rose parasol','#e8709a'],['Sky parasol','#5bb8ee'],['Lemon parasol','#f2c032']),draw(ch){const c=this.choices[ch].c;
+   return pSh(26)+`<rect x="-28" y="-9" width="9" height="9" rx="2" fill="#a8692f"/><rect x="19" y="-9" width="9" height="9" rx="2" fill="#a8692f"/><path d="M-11 -15 V0 M11 -15 V0" stroke="#6b3f19" stroke-width="2.5"/><path d="M0 -18 V-58" stroke="#8a5a33" stroke-width="2.5"/><rect x="-17" y="-19" width="34" height="4.5" rx="2" fill="#c98a4b" stroke="#6b3f19" stroke-width="1.2"/><ellipse cx="-7" cy="-22.500" rx="4.5" ry="3.6" fill="#fdfaf0"/><path d="M-3 -23 l4 -2" stroke="#fdfaf0" stroke-width="1.6" stroke-linecap="round"/><rect x="5" y="-23" width="5" height="4" rx="1" fill="#fdfaf0"/><path d="M-32 -52 Q0 -86 32 -52Z" fill="${c}" stroke="${dk(c)}" stroke-width="1.5" stroke-linejoin="round"/><path d="M-11 -53 Q-7 -73 0 -69 M11 -53 Q7 -73 0 -69" stroke="#fff" stroke-width="1.5" fill="none" opacity=".6"/>`}},
+ {tall:1,name:'Grow a rose arch',choices:C3(['Red roses','#e8343f'],['Pink roses','#ff8fb5'],['Yellow roses','#ffcf3a']),draw(ch){const c=this.choices[ch].c;
+   let v=pSh(26)+`<path d="M-20 0 V-44 a20 20 0 0 1 40 0 V0" fill="none" stroke="#f7f5ee" stroke-width="4.5"/><path d="M-13 0 V-44 a13 13 0 0 1 26 0 V0" fill="none" stroke="#d8d2c4" stroke-width="2"/>`;
+   const pts=[];for(let y=-6;y>-44;y-=9)pts.push([-20,y]);for(let a=180;a>=0;a-=22.5)pts.push([Math.cos(a*Math.PI/180)*20,-44-Math.sin(a*Math.PI/180)*20]);for(let y=-42;y<-4;y+=9)pts.push([20,y]);
+   pts.forEach(([x,y],i)=>v+=i%2?`<circle cx="${f1(x)}" cy="${f1(y)}" r="4.2" fill="${c}"/><circle cx="${f1(x)}" cy="${f1(y)}" r="1.4" fill="#fff6c2"/>`:`<circle cx="${f1(x)}" cy="${f1(y)}" r="4.6" fill="#4fae3b"/>`);return v}},
+ {name:'Build a kennel',choices:C3(['Red roof','#c8553d'],['Blue roof','#5b6f8f'],['Green roof','#5f8f4a']),draw(ch){const c=this.choices[ch].c;
+   return pSh(26)+`<rect x="-18" y="-26" width="36" height="26" fill="#e0bd85" stroke="#7a4f2c" stroke-width="1.8"/><polygon points="-23,-24 0,-44 23,-24" fill="${c}" stroke="${dk(c)}" stroke-width="2" stroke-linejoin="round"/><path d="M-9 0 V-12 a9 9 0 0 1 18 0 V0Z" fill="#3d3730"/><ellipse cx="-6.500" cy="-9" rx="2.8" ry="4.8" fill="#8a5a33"/><ellipse cx="6.500" cy="-9" rx="2.8" ry="4.8" fill="#8a5a33"/><circle cx="0" cy="-7" r="6" fill="#c98a4b"/><circle cx="-2.200" cy="-8.500" r="1" fill="#222"/><circle cx="2.200" cy="-8.500" r="1" fill="#222"/><ellipse cx="0" cy="-5" rx="1.7" ry="1.3" fill="#222"/><path d="M23 0 h13 l-2 -5 h-9z" fill="#c9443a"/>`}},
+ {name:'Add a garden ornament',choices:C3(['Sundial','#c3bfb3'],['Garden gnome','#e8343f'],['Flower urn','#ff8fb5']),draw(ch){
+   return pSh(14)+(ch===0?`<path d="M-9 0 H9 L6 -6 H-6Z" fill="#b5b1a6"/><rect x="-4" y="-25" width="8" height="20" fill="#c3bfb3"/><ellipse cx="0" cy="-26" rx="14" ry="4.5" fill="#d8d2c4" stroke="#7d7a71" stroke-width="1.5"/><path d="M0 -26 L9 -36 L0 -28Z" fill="#a8742a"/>`
+    :ch===1?`<path d="M-8 0 Q-10 -15 0 -17 Q10 -15 8 0Z" fill="#3f78c4"/><circle cx="0" cy="-19" r="6.5" fill="#f3c9a0"/><path d="M-6.500 -18 Q0 -3 6.500 -18 Q0 -14 -6.500 -18Z" fill="#fdfaf0"/><path d="M-7.500 -22 L0 -42 L7.500 -22Z" fill="#e8343f"/><circle cx="-2.200" cy="-21" r=".9" fill="#333"/><circle cx="2.200" cy="-21" r=".9" fill="#333"/>`
+    :`<circle cx="-7" cy="-27" r="5" fill="#ff8fb5"/><circle cx="7" cy="-27" r="5" fill="#ffd23f"/><circle cx="0" cy="-31" r="5.5" fill="#ff6b8a"/><circle cx="-3" cy="-24" r="3.5" fill="#4fae3b"/><circle cx="4" cy="-24" r="3.5" fill="#4fae3b"/><path d="M-7 0 H7 L4 -6 H-4Z" fill="#b5b1a6"/><path d="M-11 -23 Q-13 -8 -3 -6 H3 Q13 -8 11 -23Z" fill="#c3bfb3" stroke="#7d7a71" stroke-width="1.5"/>`)}},
+ {name:'Park a bicycle',choices:C3(['Mint','#4fbf8a'],['Cherry','#c9443a'],['Sky blue','#4a90d9']),draw(ch){const c=this.choices[ch].c;
+   return pSh(28)+`<circle cx="-15" cy="-10" r="10" fill="none" stroke="#4a3a2a" stroke-width="2.5"/><circle cx="15" cy="-10" r="10" fill="none" stroke="#4a3a2a" stroke-width="2.5"/><path d="M-15 -10 L-4 -26 H10 L15 -10 M-4 -26 L2 -10 L10 -26 M2 -10 H-15" fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round"/><path d="M-9 -29 H0" stroke="#4a3a2a" stroke-width="3" stroke-linecap="round"/><path d="M10 -26 L12 -34 H18" stroke="#4a3a2a" stroke-width="2" fill="none"/><circle cx="16" cy="-36" r="3" fill="#ff8fb5"/><circle cx="21" cy="-35" r="3" fill="#ffd23f"/><rect x="13" y="-34" width="11" height="8" rx="1.5" fill="#c98a4b" stroke="#6b3f19" stroke-width="1"/>`}},
+];
+const L_SPOTS=[[74,210,1],[326,210,1],[38,272,1.15],[362,274,1.15]];
+const L_PATHS=C3(['Cobblestones','#b5b1a6'],['Golden gravel','#efdcaf'],['Red brick','#c9826a']);
+const L_CLEAR=['Clear the brambles','Pull up the nettles','Sweep away the rubble','Cut back the thorns'];
+const L_PREFIX=['Honeysuckle','Foxglove','Primrose','Bluebell','Hazel','Clover','Willow','Juniper','Marigold','Thistle','Elderflower','Buttercup','Hawthorn','Meadowsweet','Rowan','Snowdrop','Heather','Bracken','Cowslip','Larkspur','Mulberry','Poppy','Fernleaf','Applemint'];
+const L_MOODS=[[],[['#2a86dc','#5b6fd0'],['#86cbf4','#f0a8b8'],['#d6f0fb','#ffd9a8'],['#ffeccb','#ffe0a0']],[['#6dbb55','#e09a3a'],['#58a848','#c8642a'],['#c9ecae','#e6dc9a'],['#aadf8c','#d8c878']],[['#6dbb55','#f7a8c8'],['#58a848','#ffd0e2']]];
+function lanePath(ch){
+  const P='M189 195 L211 195 L268 360 L132 360Z';
+  if(ch<0)return `<path d="${P}" fill="#b9a67c" opacity=".45"/>`;
+  let s=`<path d="${P}" fill="${['#d8d2c4','#efdcaf','#c9826a'][ch]}"/>`,row=0;
+  for(let y=201;y<356;y+=5+(y-195)*.075,row++){const hw=11+(y-195)/165*57,rh=2.2+(y-195)*.03;
+    if(ch===2){s+=`<path d="M${f1(200-hw)} ${f1(y)} H${f1(200+hw)}" stroke="#8f4a34" stroke-width="1" opacity=".6"/>`;const n=Math.max(2,Math.round(hw/9));for(let i=0;i<n;i++){const x=200-hw+(i+(row%2?.5:1))*(2*hw/(n+.5));s+=`<path d="M${f1(x)} ${f1(y)} v${f1(5+(y-195)*.075)}" stroke="#8f4a34" stroke-width="1" opacity=".5"/>`}}
+    else{const n=ch===0?Math.max(2,Math.round(hw/6)):1+row%2;for(let i=0;i<n;i++){const x=ch===0?200-hw+(i+.5+(row%2?.25:-.1))*(2*hw/n):200+(hsh(row*3+i)-.5)*hw*1.3;
+      s+=`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(ch===0?hw/n*.8:rh*2.2)}" ry="${f1(rh)}" fill="${ch===0?['#b5b1a6','#a19d92','#c3bfb3'][(row+i)%3]:'#dcc28f'}"/>`}}}
+  return s;
+}
+const _lane={},_ord={};
+function laneOrder(b){if(_ord[b])return _ord[b];const o=shuf(LTHEMES.map((_,i)=>i),rng32(b*31+7));if(b>0){const p=laneOrder(b-1);if(o[0]===p[p.length-1])o.push(o.shift())}return _ord[b]=o}
+function lanePlot(k){
+  if(_lane[k])return _lane[k];
+  const r=rng32(k*7919+101),T=LTHEMES[laneOrder(k/LTHEMES.length|0)[k%LTHEMES.length]],id=s=>`L${k}_${s}`;
+  const pick3=pal=>(pal.length>3?shuf(pal.map((_,i)=>i),r).slice(0,3):[0,1,2]).map(i=>({n:pal[i].n,c:pal[i].c,d:dk(pal[i].c),i}));
+  const mainCh=pick3(T.mainPal),finCh=pick3(T.finPal),props=shuf(LPROPS,r).slice(0,4).sort((a,b)=>(b.tall|0)-(a.tall|0)),xt=r()*3|0,mood=k?r()*L_MOODS.length|0:0,sunX=r()<.5?60:338;
+  const name=L_PREFIX[(k*7+3)%L_PREFIX.length]+' '+T.noun;
+  const X=[{name:'Plant the flower beds',choices:TASKS[5].choices},{name:'Build a garden fence',choices:TASKS[4].choices},{name:'Hang the lanterns',choices:P_GLOW}][xt];
+  const tasks=[
+   {id:id('c'),name:L_CLEAR[r()*L_CLEAR.length|0],cost:3,clear:1},
+   {id:id('b'),name:T.build,cost:6,choices:mainCh},
+   {id:id('f'),name:T.fin,cost:4,choices:finCh,req:id('b'),reqText:'after the '+T.noun.toLowerCase()},
+   {id:id('p'),name:'Lay the garden path',cost:3,choices:L_PATHS},
+   ...props.map((p,i)=>({id:id('a'+i),name:p.name,cost:4,choices:p.choices})),
+   {id:id('x'),name:X.name,cost:4,choices:X.choices}];
+  const scene=animId=>{
+    _anim=animId;const D=tD,C=tC,lg=(tid,inner,cls)=>`<g id="p-${tid}" class="${(tid===_anim?'pop ':'')+(cls||'')}">${inner}</g>`;
+    let s=backdrop(name,tasks,sunX);for(const[a,b]of L_MOODS[mood])s=s.split(a).join(b);
+    s+=D(id('p'))?lg(id('p'),lanePath(C(id('p'))),'nofx'):lanePath(-1);
+    if(D(id('b'))){const f=D(id('f'))?finCh[C(id('f'))]:null;
+      const body=T.draw(mainCh[C(id('b'))],f,inner=>lg(id('f'),inner,T.nofx?'nofx':''));
+      s+=lg(id('b'),T.sc?`<g transform="translate(200 195) scale(${T.sc}) translate(-200 -195)">${body}</g>`:body,T.nofx?'nofx':'');if(T.top)s+=T.top()}
+    else s+=T.ruin();
+    if(xt===0&&D(id('x')))s+=lg(id('x'),flowersSVG(C(id('x'))));
+    const spot=i=>{const[x,y,k2]=L_SPOTS[i],t=id('a'+i);
+      s+=D(t)?lg(t,`<g transform="translate(${x} ${y}) scale(${k2})">${props[i].draw(C(t))}</g>`):`<ellipse cx="${x}" cy="${y}" rx="${16*k2}" ry="${4*k2}" fill="#8a6c42" opacity=".3"/>`};
+    spot(0);spot(1);
+    if(xt===1&&D(id('x')))s+=lg(id('x'),fenceSVG(C(id('x'))),'nofx');
+    if(xt===2&&D(id('x'))){const c=P_GLOW[C(id('x'))].c;s+=lg(id('x'),lantern(150,216,c)+lantern(250,216,c)+lantern(124,258,c)+lantern(276,258,c),'nofx')}
+    spot(2);spot(3);
+    if(!D(id('c'))){s+=`<g id="p-${id('c')}Old">`;[[112,206],[282,212],[202,236],[30,252],[376,230]].forEach(([x,y],i)=>{s+=`<ellipse cx="${x}" cy="${y}" rx="10" ry="5.5" fill="#9a9184"/><ellipse cx="${x+8}" cy="${y+2}" rx="6" ry="4" fill="#8d8476"/><ellipse cx="${x-3}" cy="${y-3}" rx="5" ry="3" fill="#b0a898"/>`});
+      [[136,204,1.1],[262,208,1.2],[66,236,1.3],[342,246,1.2],[160,268,1.4],[248,280,1.3],[24,200,1],[380,200,1.1],[104,290,1.4],[306,292,1.5],[200,214,1]].forEach(([x,y,k2])=>s+=clump(x,y,k2));s+=`</g>`}
+    return s+'</svg>';
+  };
+  return _lane[k]={name,tasks,scene,lane:k+1};
+}
+const LANE0=AREAS.length;
+const areaAt=i=>i<LANE0?AREAS[i]:lanePlot(i-LANE0);
 const taskDone=id=>!!(save.tasks[id]&&save.tasks[id].done);
 const areaDoneCount=A=>A.tasks.filter(t=>taskDone(t.id)).length;
 const areaDone=A=>areaDoneCount(A)===A.tasks.length;
-function unlockedAreas(){let k=1;while(k<AREAS.length&&areaDone(AREAS[k-1]))k++;return k}
+function unlockedAreas(){let k=1;while(areaDone(areaAt(k-1)))k++;return k}
+const laneOpen=()=>unlockedAreas()>LANE0;
 const canBuy=t=>!taskDone(t.id)&&save.stars>=t.cost&&(!t.req||taskDone(t.req));
-function affordable(){let k=0;const u=unlockedAreas();for(let i=0;i<u;i++)k+=AREAS[i].tasks.filter(canBuy).length;return k}
+function affordable(){let k=0;const u=unlockedAreas();for(let i=0;i<u;i++)k+=areaAt(i).tasks.filter(canBuy).length;return k}
+/* the whole lane at a glance: every place restored so far, tap one to visit it */
+function openLane(){
+  SFX.click();const u=unlockedAreas();let cards='';
+  for(let i=0;i<u;i++){const A=areaAt(i),d=areaDoneCount(A),all=d===A.tasks.length;
+    cards+=`<button class="laneCard${i===save.area?' on':''}" data-lane="${i}"><span class="laneImg" data-li="${i}"></span><b>${A.name}</b><small>${all?'Restored':d+' of '+A.tasks.length+' restored'}</small></button>`}
+  modal(`<div class="ribbon">Bramble Lane</div><button class="xbtn" id="mX" aria-label="Close">X</button><p>${u} places so far, and a new plot opens each time you finish one. Tap a place to visit it.</p><div class="lane" id="laneStrip">${cards}</div>`);
+  $('#mX').onclick=closeModal;
+  const strip=$('#laneStrip'),fill=el=>{if(el.firstChild)return;const i=+el.dataset.li;
+    el.innerHTML=enrich(areaAt(i).scene(null)).replace(/\bid="([^"]+)"/g,`id="$1_t${i}"`).replace(/url\(#([^)]+)\)/g,`url(#$1_t${i})`)};
+  const imgs=[...strip.querySelectorAll('.laneImg')];
+  if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){fill(e.target);io.unobserve(e.target)}}),{root:strip,rootMargin:'0px 300px'});imgs.forEach(el=>io.observe(el))}
+  else imgs.forEach(fill);
+  strip.querySelectorAll('[data-lane]').forEach(b=>b.onclick=()=>{save.area=+b.dataset.lane;persist();closeModal();renderHome()});
+  strip.querySelector('.on')?.scrollIntoView({inline:'center',block:'nearest'});
+}
 const CHEST_COST=5;
 function rescueReady(){return save.level-1>=save.rescueNext}
 function renderHome(animId){
   save.area=Math.max(0,Math.min(save.area|0,unlockedAreas()-1));
-  const A=AREAS[save.area],u=unlockedAreas();
+  const A=areaAt(save.area),u=unlockedAreas();
   $('#scene').innerHTML=enrich(A.scene(animId));
   $('#hStars').textContent=save.stars;$('#hCoins').textContent=fmt(save.coins);
   const n=save.level,tier=tierOf(n),pb=$('#btnPlay');
@@ -1799,22 +2075,22 @@ function renderHome(animId){
   $('#areaName').textContent=A.name;
   $('#hProg').style.width=(done/A.tasks.length*100)+'%';$('#hProgTxt').textContent=done===A.tasks.length?'Fully restored!':`${done} of ${A.tasks.length} restored`;
   $('#areaPrev').classList.toggle('off',save.area===0);$('#areaNext').classList.toggle('off',save.area>=u-1);
-  const allDone=u===AREAS.length&&areaDone(AREAS[AREAS.length-1]);
-  const a=affordable()+(allDone&&save.stars>=CHEST_COST?1:0);const b=$('#taskBadge');b.hidden=!a;b.textContent=a;
+  $('#btnLane').hidden=u<=LANE0;
+  const a=affordable();const b=$('#taskBadge');b.hidden=!a;b.textContent=a;
   pb.classList.toggle('pulse',!a);
   $('#streakChip').hidden=save.streak<1;$('#streakN').textContent=save.streak;
-  $('#btnDaily').hidden=!dailyReady();$('#btnRescue').hidden=!rescueReady();$('#btnBonus').hidden=!save.bonusReady;
+  $('#btnDaily').hidden=!dailyReady();$('#btnRescue').hidden=!rescueReady();$('#btnDuck').hidden=!duckReady();$('#btnBonus').hidden=!save.bonusReady;
   const c=claimable(),tb=$('#trophyBadge');tb.hidden=!c;tb.textContent=c;
 }
 function openTasks(){
   SFX.click();
-  const A=AREAS[save.area],done=areaDoneCount(A),all=done===A.tasks.length;
-  const allDone=unlockedAreas()===AREAS.length&&areaDone(AREAS[AREAS.length-1]);
+  const A=areaAt(save.area),done=areaDoneCount(A),all=done===A.tasks.length;
+  const allDone=laneOpen();
   let rows=A.tasks.map(t=>{const d=taskDone(t.id),locked=t.req&&!taskDone(t.req);
     return `<div class="task${d?' done':''}"><div class="tName">${t.name}${locked?`<small style="display:block;color:var(--inkSoft)">${t.reqText}</small>`:''}</div>${d?(t.choices?`<button class="btn small blue" data-restyle="${t.id}">Restyle</button>`:`<span class="tick">Done</span>`):`<button class="btn small gold" data-task="${t.id}" ${canBuy(t)?'':'disabled'}><span data-icon="star"></span>${t.cost}</button>`}</div>`}).join('');
-  if(allDone)rows=`<div class="task"><div class="tName">Prize chest<small style="display:block;color:var(--inkSoft)">400 coins and 2 boosters</small></div><button class="btn small gold" id="mChest" ${save.stars>=CHEST_COST?'':'disabled'}><span data-icon="star"></span>${CHEST_COST}</button></div>`+rows;
-  const next=AREAS[save.area+1];
-  const msg=allDone?'Every place is restored. Spare stars now open prize chests, and you can restyle anything.':all?(next?`All done here. Use the arrows to visit the ${next.name}.`:'All done here.'):`You have ${save.stars} star${save.stars===1?'':'s'}. Win levels to earn more.`;
+  if(allDone)rows+=`<div class="task"><div class="tName">Prize chest<small style="display:block;color:var(--inkSoft)">400 coins and 2 boosters</small></div><button class="btn small gold" id="mChest" ${save.stars>=CHEST_COST?'':'disabled'}><span data-icon="star"></span>${CHEST_COST}</button></div>`;
+  const next=areaAt(save.area+1);
+  const msg=all?`All done here. Use the arrows to visit the ${next.name}. You can restyle anything.`:`You have ${save.stars} star${save.stars===1?'':'s'}. Win levels to earn more.`;
   modal(`<div class="ribbon">${A.name}</div><button class="xbtn" id="mX" aria-label="Close">X</button><p>${msg}</p><div class="tasks">${rows}</div>`);
   $('#mX').onclick=closeModal;
   document.querySelectorAll('[data-task]').forEach(b=>b.onclick=()=>{const t=A.tasks.find(q=>q.id===b.dataset.task);if(!canBuy(t))return;closeModal();if(t.choices)openChoice(t,true);else completeTask(t,0)});
@@ -1833,7 +2109,7 @@ function openChoice(t,paying){
   draw();
 }
 function completeTask(t,choice){
-  const ai=save.area,A=AREAS[ai];
+  const ai=save.area,A=areaAt(ai);
   save.stars-=t.cost;save.tasks[t.id]={done:true,choice};save.stats.tasks++;persist();SFX.build();
   if(t.id==='weeds'||t.clear){const old=document.getElementById('p-'+t.id+'Old');if(old){old.classList.add('fadeOut');const b=old.getBoundingClientRect();for(let i=0;i<6;i++)burst(b.left+Math.random()*b.width,b.top+Math.random()*b.height,'#6cc04a',10,{kind:'leaf',speed:260})}setTimeout(()=>{if(!G)renderHome()},700)}
   else{const id=t.id==='windows'?'windows152':t.id;renderHome(id);if(t.id==='windows'){document.getElementById('p-windows222')?.classList.add('pop')}
@@ -1841,11 +2117,11 @@ function completeTask(t,choice){
   const p=$('#pillStars');p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump');
   if(areaDone(A)){
     setTimeout(()=>{showBanner(A.name+' restored!');SFX.win()},900);
-    if(ai+1<AREAS.length)setTimeout(()=>{if(G||modalOpen||save.area!==ai)return;save.area=ai+1;persist();renderHome();toast('A new place to restore: the '+AREAS[ai+1].name)},3400);
+    setTimeout(()=>{if(G||modalOpen||save.area!==ai)return;save.area=ai+1;save.laneSeen=1;persist();renderHome();toast((ai+1>=LANE0?'A new plot on Bramble Lane: the ':'A new place to restore: the ')+areaAt(ai+1).name)},3400);
   }
 }
 function show(which){$('#home').hidden=which!=='home';$('#game').hidden=which!=='game'}
-function goHome(won){G=null;busy=false;dying.length=0;bfx.length=0;flyers.length=0;sched.length=0;waiters.length=0;show('home');renderHome();if(won){const p=$('#pillStars');p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump');const b=p.getBoundingClientRect();burst(b.left+24,b.top+22,'#ffd23f',16,{kind:'star',speed:260})}}
+function goHome(won){G=null;duckIcons=false;busy=false;dying.length=0;bfx.length=0;flyers.length=0;sched.length=0;waiters.length=0;show('home');renderHome();if(won){const p=$('#pillStars');p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump');const b=p.getBoundingClientRect();burst(b.left+24,b.top+22,'#ffd23f',16,{kind:'star',speed:260})}}
 
 $('#btnPlay').onclick=()=>{audio();preLevel('level')};
 $('#btnTasks').onclick=()=>{audio();openTasks()};
@@ -1854,25 +2130,28 @@ $('#btnTrophy').onclick=()=>{audio();openTrophies()};
 $('#btnMenu').onclick=()=>{audio();openMenu()};
 $('#btnDaily').onclick=()=>{audio();openDaily()};
 $('#btnRescue').onclick=()=>{audio();preLevel('rescue')};
+$('#btnDuck').onclick=()=>{audio();preLevel('duck')};
 $('#btnBonus').onclick=()=>{audio();preLevel('bonus')};
 $('#areaPrev').onclick=()=>{if(save.area>0){save.area--;persist();SFX.click();renderHome()}};
-$('#areaNext').onclick=()=>{const u=unlockedAreas();if(save.area<u-1){save.area++;persist();SFX.click();renderHome()}else if(save.area+1<AREAS.length)toast(`Finish restoring the ${AREAS[save.area].name} to open the ${AREAS[save.area+1].name}`)};
+$('#areaNext').onclick=()=>{const u=unlockedAreas();if(save.area<u-1){save.area++;persist();SFX.click();renderHome()}else toast(`Finish restoring the ${areaAt(save.area).name} to open the ${save.area+1<LANE0?areaAt(save.area+1).name:'next plot on Bramble Lane'}`)};
+$('#btnLane').onclick=()=>{audio();openLane()};
 addEventListener('resize',()=>{sizeFx();if(G&&!$('#game').hidden){layoutBoard();spriteCache.clear()}});
 
 window.__bramble={get G(){return G},get busy(){return busy},get save(){return save},set save(v){save=mergeSave(v);persist();if(!G)renderHome()},
   findMove,botMove,trySwap,startLevel,preLevel,getLevel,getRescue,genLevel,simPlay,goHome,renderHome,
   dbg:()=>({sched:sched.length,flyers:flyers.length,dying:dying.length,waiters:waiters.length,clock}),
   // test hook: fast-forwards the game clock, optionally letting the practice player make the moves
-  async turbo(sec,auto){for(let i=0,n=Math.ceil(sec/.033);i<n;i++){update(.033);if(waiters.length&&!anyAnim()){const w=waiters.splice(0);w.forEach(f=>f())}await null;await null;
+  async turbo(sec,auto){for(let i=0,n=Math.ceil(sec/.033);i<n;i++){tick(.033);await null;await null;
     if(auto&&G&&!busy&&!G.over&&!modalOpen){const m=botMove();if(m)trySwap(m.a,m.b)}}}};
 function start(data){
   loadSave();if(data&&data.save&&data.save.level)save=mergeSave(data.save);
   try{window.claude?.hot?.snapshot?.(()=>({save}))}catch(e){}
+  $('#duckIcon').innerHTML=`<img src="${iconURL('duck')}" alt="" style="width:42px;height:42px;display:block">`;
   $('#pipIcon').innerHTML=`<svg viewBox="-26 -19 48 32">${pipSVG(0,0,1,'worried')}</svg>`;
   paintIcons();sizeFx();renderHome();requestAnimationFrame(frame);
+  if(laneOpen()&&!save.laneSeen){save.laneSeen=1;if(save.area===LANE0-1&&!areaDoneCount(areaAt(LANE0)))save.area=LANE0;persist();renderHome();
+    modal(`<div class="ribbon gold">Bramble Lane is open</div><p>There is a lane behind the orchard, and every plot on it needs restoring. Finish one and the next plot opens. The lane never ends, so there is always something new to build.</p><button class="btn" id="mCont" style="min-width:200px">Show me</button>`);$('#mCont').onclick=closeModal}
 }
 try{window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{})}catch(e){start({})}
 })();
 </script>
-
-</body></html>

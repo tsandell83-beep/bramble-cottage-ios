@@ -14,6 +14,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Wrap game into Web/index.html
+        run: |
+          mkdir -p Web
+          cat ios-shell/head.html bramble-cottage.html ios-shell/tail.html > Web/index.html
+          ls -la Web/index.html
+
       - name: Install XcodeGen
         run: brew install xcodegen
 
@@ -31,6 +37,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
             | xcpretty || xcodebuild \
             -project BrambleCottage.xcodeproj \
             -scheme BrambleCottage \
@@ -39,7 +46,8 @@ jobs:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY=""
+            CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }}
 
       - name: Package IPA
         run: |

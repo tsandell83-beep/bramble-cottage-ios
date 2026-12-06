@@ -18,8 +18,8 @@ targets:
       path: Generated/Info.plist
       properties:
         CFBundleDisplayName: Bramble Cottage
-        CFBundleShortVersionString: "2.0"
-        CFBundleVersion: "2"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UILaunchScreen: {}
         UIStatusBarHidden: true
         UIRequiresFullScreen: true
@@ -28,7 +28,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.tyler.bramblecottage
-        MARKETING_VERSION: "2.0"
+        MARKETING_VERSION: "2.2"
         CURRENT_PROJECT_VERSION: "2"
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "5.0"
